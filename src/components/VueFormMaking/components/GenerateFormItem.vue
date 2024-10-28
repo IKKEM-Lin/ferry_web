@@ -74,6 +74,18 @@
           :props="widget.options.props"
         />
       </template>
+      <template v-else-if="widget.type === 'text'">
+        <div
+          :style="{
+            'font-size': widget.options.font_size,
+            'font-family': widget.options.font_family,
+            'font-weight': widget.options.font_weight,
+            'color': widget.options.font_color
+          }"
+        >
+          {{ dataModel }}
+        </div>
+      </template>
       <template v-else>
         <div>
           {{ dataModel }}
