@@ -131,6 +131,7 @@ export default {
       }).then(response => {
         this.processStructureValue = response.data
         this.currentNode = this.processStructureValue.nodes[0]
+        this.ruleForm.title = `${this.processStructureValue.process.classify}_${this.processStructureValue.process.name}_${new Date().valueOf()}`
       })
     },
     submitAction(item) {
