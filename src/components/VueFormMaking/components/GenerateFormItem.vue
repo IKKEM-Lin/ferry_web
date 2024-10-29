@@ -86,6 +86,9 @@
           {{ dataModel }}
         </div>
       </template>
+      <template v-else-if="widget.type === 'checkbox'">
+        {{ dataModel.join ? dataModel.join("，") : dataModel }}
+      </template>
       <template v-else>
         <div>
           {{ dataModel }}
