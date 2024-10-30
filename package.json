@@ -6,7 +6,7 @@
   "license": "LGPL-3.0",
   "scripts": {
     "dev": "vue-cli-service serve",
-    "build:prod": "vue-cli-service build",
+    "build:prod": "vue-cli-service build && node process_after_build.js",
     "build:stage": "vue-cli-service build --mode staging",
     "preview": "node build/index.js --preview",
     "lint": "eslint --ext .js,.vue src",
@@ -120,7 +120,7 @@
     "vue-template-compiler": "2.7.8"
   },
   "engines": {
-    "node": ">=8.9",
+    "node": "14.x",
     "npm": ">= 3.0.0"
   },
   "browserslist": [

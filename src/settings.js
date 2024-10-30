@@ -1,5 +1,5 @@
 module.exports = {
-  title: 'ferry 管理平台',
+  title: '厦门智储大装置研究院',
   logo: 'https://www.fdevops.com/wp-content/uploads/2020/08/1597815294-ferry_logo_white.png',
   isLdap: false,
   isVerifyCode: true,

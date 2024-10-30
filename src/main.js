@@ -117,10 +117,15 @@ Object.keys(filters).forEach(key => {
 
 Vue.config.productionTip = false
 
-new Vue({
+const app = new Vue({
   el: '#app',
   i18n,
   router,
   store,
   render: h => h(App)
 })
+
+if (process.env.ENV === 'development') {
+  // eslint-disable-next-line semi
+  window.__VUE_DEVTOOLS_GLOBAL_HOOK__.Vue = app.constructor;
+}
