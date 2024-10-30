@@ -368,6 +368,23 @@ $cursor: #fff;
     float: left;
 }
 
+@media screen and (max-width: 512px) {
+    .login-weaper{
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .login-left {
+      min-height: 250px;
+      .login-time {
+        display: none;
+      }
+    }
+    .login-border {
+      width: 95%;
+    }
+  }
+
 .login-main{
     margin: 0 auto;
     width: 65%;

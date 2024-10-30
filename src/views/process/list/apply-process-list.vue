@@ -22,7 +22,7 @@
           <div class="workflow-classify-title">
             {{ item.name }}
           </div>
-          <div style="margin-bottom: 15px;">
+          <div class="workflow-classify-content" style="margin-bottom: 15px;">
             <template v-for="(buttonItem, buttonIndex) in item.process_list">
               <el-tooltip :key="buttonItem.id" effect="dark" placement="top">
                 <div slot="content">
@@ -99,11 +99,22 @@ export default {
     padding-left: 5px;
   }
 
+  .workflow-classify-content {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
   .workflow-classify-div {
     width: 20%;
     display: inline-block;
     margin-left: 0;
     margin-top: 12px;
+  }
+
+  @media screen and (max-width: 512px) {
+    .workflow-classify-div {
+      width: 100%;
+    }
   }
 
   .el-card__body {

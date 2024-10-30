@@ -84,6 +84,13 @@
 	position: absolute;
 }
 
+@media screen and (max-width: 512px) {
+	.pagination-container .el-pagination {
+		overflow-x: auto;
+    	max-width: 100%;
+	}
+}
+
 .el-table .fixed-width .el-button--mini {
 	color: #409EFF;
 	padding-left: 0;
