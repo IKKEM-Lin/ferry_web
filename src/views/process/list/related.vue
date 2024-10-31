@@ -7,7 +7,16 @@
         </el-form>
       </el-form>
 
-      <el-table v-loading="loading" border :data="ticketList" @selection-change="handleSelectionChange">
+      <MobileCell
+        v-if="isMobile"
+        list-permission-key="related"
+        :ticket-list="ticketList"
+        :loading="loading"
+        :operation-btn="{ view: true, inversion: false, delete: false, unity: false }"
+        @handleView="handleView"
+      />
+
+      <el-table v-if="!isMobile" v-loading="loading" border :data="ticketList" @selection-change="handleSelectionChange">
         <!-- <el-table-column type="selection" width="55" align="center" /> -->
         <el-table-column label="ID" prop="id" width="120" />
         <el-table-column label="标题" prop="title" :show-overflow-tooltip="true" />
@@ -61,32 +70,6 @@
         </el-table-column>
       </el-table>
 
-      <el-dialog
-        title="转交工单"
-        :visible.sync="dialogVisible"
-        width="30%"
-      >
-        <el-form ref="ruleForm" :model="ruleForm" :rules="rules" label-width="60px" class="demo-ruleForm">
-          <el-form-item label="节点" prop="node_id">
-            <el-select v-model="ruleForm.node_id" placeholder="选择节点" size="small" style="width: 100%">
-              <el-option v-for="(item, index) in nodeList" :key="index" :label="item.label" :value="item.id" />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="用户" prop="user_id">
-            <el-select v-model="ruleForm.user_id" filterable placeholder="选择用户" size="small" style="width: 100%">
-              <el-option v-for="(item, index) in users" :key="index" :label="item.nickName" :value="item.userId" />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="备注">
-            <el-input v-model="ruleForm.remarks" type="textarea" size="small" />
-          </el-form-item>
-          <el-form-item style="text-align: right">
-            <el-button type="primary" @click="submitForm('ruleForm')">提交</el-button>
-            <el-button @click="dialogVisible = false">关闭</el-button>
-          </el-form-item>
-        </el-form>
-      </el-dialog>
-
       <pagination
         v-show="total>0"
         :total="total"
@@ -103,40 +86,31 @@ import { workOrderList } from '@/api/process/work-order'
 
 // 搜索
 import WorkOrderSearch from './components/search/index'
+import MobileCell from './components/mobileCell/index'
 
 export default {
-  components: { WorkOrderSearch },
+  components: { WorkOrderSearch, MobileCell },
   data() {
     return {
-      users: [],
-      nodeList: [],
-      dialogVisible: false,
       queryParams: {},
       total: 0,
       loading: false,
+      isMobile: false,
       ticketList: [],
       listQuery: {
         page: 1,
         per_page: 10
-      },
-      ruleForm: {
-        work_order_id: '',
-        node_id: '',
-        user_id: '',
-        remarks: ''
-      },
-      rules: {
-        node_id: [
-          { required: true, message: '请选择节点', trigger: 'change' }
-        ],
-        user_id: [
-          { required: true, message: '请选择用户', trigger: 'change' }
-        ]
       }
+    }
+  },
+  watch: {
+    isMobile(val) {
+      this.dialogWidth = val ? '95%' : '30%'
     }
   },
   created() {
     this.getList()
+    this.isMobile = window.innerWidth < 512
   },
   methods: {
     getList() {

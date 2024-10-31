@@ -7,7 +7,18 @@
         </el-form>
       </el-form>
 
-      <el-table v-loading="loading" border :data="ticketList" @selection-change="handleSelectionChange">
+      <MobileCell
+        v-if="isMobile"
+        list-permission-key="myCreate"
+        :ticket-list="ticketList"
+        :loading="loading"
+        :operation-btn="{ view: true, inversion: false, delete: false, unity: false, reopen: true, urge: true }"
+        @handleView="handleView"
+        @handleReopen="handleReopen"
+        @handleUrge="handleUrge"
+      />
+
+      <el-table v-if="!isMobile" v-loading="loading" border :data="ticketList" @selection-change="handleSelectionChange">
         <!-- <el-table-column type="selection" width="55" align="center" /> -->
         <el-table-column label="ID" prop="id" width="120" />
         <el-table-column label="标题" prop="title" :show-overflow-tooltip="true" />
@@ -92,8 +103,9 @@ import { workOrderList, urgeWorkOrder, reopenWorkOrder } from '@/api/process/wor
 
 // 搜索
 import WorkOrderSearch from './components/search/index'
+import MobileCell from './components/mobileCell/index'
 export default {
-  components: { WorkOrderSearch },
+  components: { WorkOrderSearch, MobileCell },
   data() {
     return {
       users: [],
@@ -101,6 +113,7 @@ export default {
       queryParams: {},
       total: 0,
       loading: false,
+      isMobile: false,
       ticketList: [],
       listQuery: {
         page: 1,
@@ -124,6 +137,7 @@ export default {
   },
   created() {
     this.getList()
+    this.isMobile = window.innerWidth < 512
   },
   methods: {
     getList() {

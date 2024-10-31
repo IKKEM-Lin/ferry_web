@@ -7,7 +7,17 @@
         </el-form>
       </el-form>
 
-      <el-table v-loading="loading" border :data="ticketList" @selection-change="handleSelectionChange">
+      <MobileCell
+        v-if="isMobile"
+        list-permission-key="upcoming"
+        :ticket-list="ticketList"
+        :loading="loading"
+        :operation-btn="{ view: true, inversion: true, delete: false, unity: false }"
+        @handleView="handleView"
+        @handleInversion="handleInversion"
+      />
+
+      <el-table v-if="!isMobile" v-loading="loading" border :data="ticketList" @selection-change="handleSelectionChange">
         <!-- <el-table-column type="selection" width="55" align="center" /> -->
         <el-table-column label="ID" prop="id" width="120" />
         <el-table-column label="标题" prop="title" :show-overflow-tooltip="true" />
@@ -72,7 +82,7 @@
       <el-dialog
         title="转交工单"
         :visible.sync="dialogVisible"
-        width="30%"
+        :width="dialogWidth"
       >
         <el-form ref="ruleForm" :model="ruleForm" :rules="rules" label-width="60px" class="demo-ruleForm">
           <el-form-item label="节点" prop="node_id">
@@ -112,9 +122,10 @@ import { listUser } from '@/api/system/sysuser'
 
 // 搜索
 import WorkOrderSearch from './components/search/index'
+import MobileCell from './components/mobileCell/index'
 
 export default {
-  components: { WorkOrderSearch },
+  components: { WorkOrderSearch, MobileCell },
   data() {
     return {
       users: [],
@@ -123,6 +134,8 @@ export default {
       queryParams: {},
       total: 0,
       loading: false,
+      isMobile: false,
+      dialogWidth: '30%',
       ticketList: [],
       listQuery: {
         page: 1,
@@ -144,8 +157,14 @@ export default {
       }
     }
   },
+  watch: {
+    isMobile(val) {
+      this.dialogWidth = val ? '95%' : '30%'
+    }
+  },
   created() {
     this.getList()
+    this.isMobile = window.innerWidth < 512
   },
   methods: {
     getList() {
