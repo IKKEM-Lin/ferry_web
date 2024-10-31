@@ -8,6 +8,7 @@
       :rules="rules"
       :label-position="data.config.labelPosition"
       :label-width="data.config.labelWidth + 'px'"
+      class="generate-form"
     >
       <template v-for="item in data.list">
         <template v-if="item.type === 'grid'">
@@ -17,8 +18,9 @@
             :gutter="item.options.gutter ? item.options.gutter : 0"
             :justify="item.options.justify"
             :align="item.options.align"
+            class="form-el-row"
           >
-            <el-col v-for="(col, colIndex) in item.columns" :key="colIndex" :span="col.span">
+            <el-col v-for="(col, colIndex) in item.columns" :key="colIndex" :span="col.span" :xs="24">
               <template v-for="citem in col.list">
                 <el-form-item v-if="citem.type==='blank'" :key="citem.key" :label="citem.name" :prop="citem.model">
                   <slot :name="citem.model" :model="models" />
@@ -256,4 +258,17 @@ export default {
 
 <style lang="scss">
 // @import '../styles/cover.scss';
+
+  @media screen and (max-width: 512px) {
+    .form-el-row {
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+    .generate-form .el-upload {
+      text-align: left;
+    }
+    .generate-form .el-upload__tip {
+      word-break: break-all;
+    }
+  }
 </style>

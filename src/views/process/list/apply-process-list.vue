@@ -23,7 +23,7 @@
             {{ item.name }}
           </div>
           <div class="workflow-classify-content" style="margin-bottom: 15px;">
-            <template v-for="(buttonItem, buttonIndex) in item.process_list">
+            <template v-for="buttonItem in item.process_list">
               <el-tooltip :key="buttonItem.id" effect="dark" placement="top">
                 <div slot="content">
                   {{ buttonItem.name }}
@@ -32,7 +32,6 @@
                 </div>
                 <div
                   class="workflow-classify-div"
-                  :style="(buttonIndex + 1) % 5 === 0 ? {'padding-right': 0} : {'padding-right': '12px'}"
                 >
                   <el-button
                     style="width: 100%"
@@ -102,10 +101,13 @@ export default {
   .workflow-classify-content {
     display: flex;
     flex-wrap: wrap;
+    gap: 12px;
   }
 
   .workflow-classify-div {
-    width: 20%;
+    width: 25%;
+    min-width: 220px;
+    max-width: 400px;
     display: inline-block;
     margin-left: 0;
     margin-top: 12px;
@@ -122,7 +124,7 @@ export default {
   }
 
   .process-button-div {
-    width: 180px;
+    width: 100%;
     height: 50px;
   }
 
@@ -141,7 +143,7 @@ export default {
 
   .process-div-body {
     float: left;
-    width: 120px;
+    width: calc(100% - 60px);
     height: 100%;
     text-align: left;
   }
