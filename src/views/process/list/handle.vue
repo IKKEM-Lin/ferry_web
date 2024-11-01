@@ -376,19 +376,44 @@ export default {
               // }
             }
           }).then(canvas => {
-            const el = document.createElement('a')
-            // 设置 href 为图片经过 base64 编码后的字符串，默认为 png 格式
-            el.href = canvas.toDataURL()
-            if (isIOS()) {
-              window.open(el.href)
-              return
+            const contentWidth = canvas.width
+            const contentHeight = canvas.height
+            // A4纸张标准宽高进行转换
+            const pageHeight = contentWidth / 592.28 * 841.89
+            let leftHeight = contentHeight
+            let position = 0
+            const imgWidth = 595.28
+            const imgHeight = 592.28 / contentWidth * contentHeight
+            const pageData = canvas.toDataURL('image/jpeg', 1.0)
+            const JsPDF = window.jspdf.jsPDF
+            const PDF = new JsPDF('', 'pt', 'a4')
+            if (leftHeight < pageHeight) {
+              PDF.addImage(pageData, 'JPEG', 0, 0, imgWidth, imgHeight)
+            } else {
+              while (leftHeight > 0) {
+                PDF.addImage(pageData, 'JPEG', 0, position, imgWidth, imgHeight)
+                leftHeight -= pageHeight
+                position -= 841.89
+                if (leftHeight > 0) {
+                  PDF.addPage()
+                }
+              }
             }
-            el.download = this.processStructureValue.workOrder._id
+            // 文件导出生成
+            PDF.save(this.processStructureValue.workOrder._id + '.pdf')
+            // const el = document.createElement('a')
+            // // 设置 href 为图片经过 base64 编码后的字符串，默认为 png 格式
+            // el.href = canvas.toDataURL()
+            // if (isIOS()) {
+            //   window.open(el.href)
+            //   return
+            // }
+            // el.download = this.processStructureValue.workOrder._id
+            // // el.click()
+            // el.style.display = 'none'
+            // document.body.appendChild(el)
             // el.click()
-            el.style.display = 'none'
-            document.body.appendChild(el)
-            el.click()
-            document.body.removeChild(el)
+            // document.body.removeChild(el)
           }).finally(() => {
             printContent.style.width = '100%'
             window.watermark.reload()

@@ -49,6 +49,7 @@ fs.readFile(indexFile, 'utf8', (err, data) => {
   // 修改内容
   const newContent = data
   .replace('./watermark.js', '/static/web/js/watermark.js')
+  .replace('./jspdf.umd.min.js', '/static/web/js/jspdf.umd.min.js')
   .replace('./html2canvas.min.js', '/static/web/js/html2canvas.min.js');
 
   // 写入修改后的内容
