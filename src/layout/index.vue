@@ -20,6 +20,7 @@ import RightPanel from '@/components/RightPanel'
 import { AppMain, Navbar, Settings, Sidebar, TagsView } from './components'
 import ResizeMixin from './mixin/ResizeHandler'
 import { mapState } from 'vuex'
+import { getUserProfile } from '@/api/system/sysuser'
 
 export default {
   name: 'Layout',
@@ -49,7 +50,12 @@ export default {
       }
     }
   },
-  created() {},
+  created() {
+    getUserProfile().then(res => {
+      const { username, email } = res.data
+      window.watermark.init({ watermark_txt: `${username}, ${email}` })
+    }).catch(err => console.error(err))
+  },
   methods: {
     handleClickOutside() {
       this.$store.dispatch('app/closeSideBar', { withoutAnimation: false })
