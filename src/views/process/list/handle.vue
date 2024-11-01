@@ -200,7 +200,7 @@ import { listUser } from '@/api/system/sysuser'
 
 import { mapGetters } from 'vuex'
 import { getDeptList } from '@/api/system/dept'
-import { formatProcessLabel } from '@/utils'
+import { formatProcessLabel, isIOS } from '@/utils'
 export default {
   data() {
     return {
@@ -379,8 +379,16 @@ export default {
             const el = document.createElement('a')
             // 设置 href 为图片经过 base64 编码后的字符串，默认为 png 格式
             el.href = canvas.toDataURL()
+            if (isIOS()) {
+              window.open(el.href)
+              return
+            }
             el.download = this.processStructureValue.workOrder._id
+            // el.click()
+            el.style.display = 'none'
+            document.body.appendChild(el)
             el.click()
+            document.body.removeChild(el)
           }).finally(() => {
             printContent.style.width = '100%'
             window.watermark.reload()
