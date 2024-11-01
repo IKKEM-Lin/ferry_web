@@ -60,6 +60,13 @@
                 </el-form-item>
               </el-col>
             </el-row>
+            <el-row>
+              <el-col :span="12" :xs="24">
+                <el-form-item label="流水号:" style="margin-bottom: 5px">
+                  <span>{{ processStructureValue.workOrder._id }}</span>
+                </el-form-item>
+              </el-col>
+            </el-row>
           </el-form>
         </div>
       </el-card>
@@ -184,6 +191,7 @@ import { listUser } from '@/api/system/sysuser'
 
 import { mapGetters } from 'vuex'
 import { getDeptList } from '@/api/system/dept'
+import { formatProcessLabel } from '@/utils'
 export default {
   data() {
     return {
@@ -246,6 +254,9 @@ export default {
       }).then(response => {
         this.isActiveProcessing = false
         this.processStructureValue = response.data
+        if (this.processStructureValue.workOrder) {
+          this.processStructureValue.workOrder._id = formatProcessLabel(this.processStructureValue.workOrder)
+        }
         this.circulationHistoryList = this.processStructureValue.circulationHistory
         // 获取当前展示节点列表
         this.nodeStepList = []

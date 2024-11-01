@@ -14,6 +14,10 @@
         <div class="mobile-cell-body">
           <div class="mobile-cell-body-left">
             <div class="mobile-cell-body-left-item">
+              <span>流水号：</span>
+              <span>{{ item._id }}</span>
+            </div>
+            <div class="mobile-cell-body-left-item">
               <span>流程：</span>
               <span>{{ item.process_name }}</span>
             </div>

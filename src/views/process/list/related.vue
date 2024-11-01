@@ -18,7 +18,7 @@
 
       <el-table v-if="!isMobile" v-loading="loading" border :data="ticketList" @selection-change="handleSelectionChange">
         <!-- <el-table-column type="selection" width="55" align="center" /> -->
-        <el-table-column label="ID" prop="id" width="120" />
+        <el-table-column label="流水号" prop="_id" width="180" />
         <el-table-column label="标题" prop="title" :show-overflow-tooltip="true" />
         <el-table-column label="流程" prop="process_name" :show-overflow-tooltip="true" />
         <el-table-column label="当前状态" :show-overflow-tooltip="true">
@@ -87,6 +87,7 @@ import { workOrderList } from '@/api/process/work-order'
 // 搜索
 import WorkOrderSearch from './components/search/index'
 import MobileCell from './components/mobileCell/index'
+import { formatProcessLabel } from '@/utils'
 
 export default {
   components: { WorkOrderSearch, MobileCell },
@@ -119,7 +120,7 @@ export default {
       this.listQuery.per_page = this.queryParams.pageSize
       this.listQuery.classify = 3
       workOrderList(this.listQuery).then(response => {
-        this.ticketList = response.data.data
+        this.ticketList = (response.data.data || []).map(item => ({ ...item, _id: formatProcessLabel(item) }))
         this.queryParams.pageIndex = response.data.page
         this.queryParams.pageSize = response.data.per_page
         this.total = response.data.total_count

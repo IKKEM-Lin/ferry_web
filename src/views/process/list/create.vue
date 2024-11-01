@@ -71,10 +71,12 @@ Vue.component(GenerateForm.name, GenerateForm)
 
 import {
   processStructure,
-  createWorkOrder
+  createWorkOrder,
+  workOrderList
 } from '@/api/process/work-order'
 import { listUser } from '@/api/system/sysuser'
 import { getDeptList } from '@/api/system/dept'
+import { formatProcessLabel } from '@/utils'
 export default {
   name: 'Create',
   data() {
@@ -117,6 +119,17 @@ export default {
         async deptTreeList(resolve) {
           const res = await getDeptList()
           resolve(res.data)
+        },
+        async getPurchaseOrder(resolve) {
+          const res = await workOrderList({ classify: 2, page: 1, per_page: 50, isEnd: 1, process: process.env.VUE_PURCHASE_PROCESS_ID })
+          const list = res.data.data.map(item => {
+            const nameFormat = formatProcessLabel(item)
+            return {
+              label: nameFormat,
+              value: nameFormat
+            }
+          })
+          resolve(list)
         }
       }
     }

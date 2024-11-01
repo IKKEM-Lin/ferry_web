@@ -360,3 +360,7 @@ export function formatJson(filterVal, jsonData) {
     }
   }))
 }
+
+export function formatProcessLabel(listItem) {
+  return `${listItem.id}-${listItem.create_time.replace(/\D/g, '')}-${listItem.process}`
+}
