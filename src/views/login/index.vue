@@ -375,10 +375,19 @@ $cursor: #fff;
       flex-wrap: wrap;
     }
     .login-left {
-      min-height: 250px;
+      min-height: 200px;
+      width: 100%;
       .login-time {
         display: none;
       }
+    }
+    .login-left .img{
+      width: 80px;
+      height: 80px;
+    }
+    .login-left .title {
+      letter-spacing: 1px;
+      font-size: 24px;
     }
     .login-border {
       width: 95%;
