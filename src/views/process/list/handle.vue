@@ -2,7 +2,7 @@
   <div class="app-container">
     <div v-if="isLoadingStatus" />
     <div v-else>
-      <el-card class="box-card">
+      <el-card data-testid="el-steps" class="box-card">
         <div class="text item">
           <el-steps v-if="currentNode.clazz !== undefined && currentNode.clazz !== null && currentNode.clazz !== ''" :active="activeIndex" finish-status="success">
             <template v-for="(item, index) in nodeStepList">
@@ -36,7 +36,16 @@
 
       <el-card class="box-card" style="margin-top: 15px">
         <div slot="header" class="clearfix">
-          <span>公共信息</span>
+          <div class="form-info">
+            <span>公共信息</span>
+            <el-button
+              data-testid="print-btn"
+              type="primary"
+              size="mini"
+              icon="el-icon-printer"
+              @click="printTicket(item)"
+            >打印</el-button>
+          </div>
         </div>
         <div class="text item">
           <el-form label-width="100px">
@@ -345,7 +354,49 @@ export default {
       activeOrder(jsonData, this.$route.query.workOrderId).then(() => {
         this.getProcessNodeList()
       })
+    },
+    printTicket() {
+      const printContent = document.querySelector('body')
+      const mainContainer = document.querySelector('#app .main-container')
+      if (!window.html2canvas || !printContent) {
+        this.$message.error('打印功能暂不可用')
+      } else {
+        printContent.style.width = '1080px'
+        mainContainer.style.marginLeft = '0'
+        window.watermark.reload()
+        setTimeout(() => {
+          window.html2canvas(document.querySelector('body'), {
+            width: 1080,
+            ignoreElements: element => {
+              if (element.dataset && ['app-header', 'app-sidebar', 'el-steps', 'print-btn'].includes(element.dataset.testid)) {
+                return true
+              }
+              // if (element.id === 'wm_div_id') {
+              //   return true
+              // }
+            }
+          }).then(canvas => {
+            const el = document.createElement('a')
+            // 设置 href 为图片经过 base64 编码后的字符串，默认为 png 格式
+            el.href = canvas.toDataURL()
+            el.download = this.processStructureValue.workOrder._id
+            el.click()
+          }).finally(() => {
+            printContent.style.width = '100%'
+            window.watermark.reload()
+            mainContainer.style.marginLeft = ''
+          })
+        }, 500)
+      }
     }
   }
 }
 </script>
+
+<style scoped>
+  .form-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+</style>

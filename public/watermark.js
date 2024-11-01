@@ -367,6 +367,12 @@
     loadMark(settings);
   };
 
+  /*手动触发加载水印*/
+  watermark.reload = function () {
+    // globalSetting = settings;
+    loadMark(globalSetting);
+  };
+
   /*手动移除水印*/
   watermark.remove = function () {
     forceRemove = true;
