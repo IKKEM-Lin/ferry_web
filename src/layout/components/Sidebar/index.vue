@@ -15,6 +15,7 @@
         <sidebar-item v-for="route in permission_routes" :key="route.path" :item="route" :base-path="route.path" />
       </el-menu>
     </el-scrollbar>
+    <div class="version-bar"><a href="https://docs.qq.com/doc/DVHlJV0tBYm1pR21O" target="_blank">v{{ version }}</a></div>
   </div>
 </template>
 
@@ -46,9 +47,27 @@ export default {
     variables() {
       return variables
     },
+    version() {
+      return process.env.VUE_APP_VERSION
+    },
     isCollapse() {
       return !this.sidebar.opened
     }
   }
 }
 </script>
+
+<style scoped>
+  .version-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    text-align: center;
+    line-height: 40px;
+    height: 40px;
+    background-color: #2b2f3a;
+    color: #fff;
+    font-size: 14px;
+  }
+</style>
