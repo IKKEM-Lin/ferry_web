@@ -81,7 +81,7 @@
               type="text"
               icon="el-icon-switch-button"
               @click="handleUnity(scope.row)"
-            >中止</el-button>
+            >终止</el-button>
             <el-button
               v-permisaction="['process:list:all:delete']"
               size="mini"

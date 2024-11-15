@@ -75,7 +75,7 @@
               icon="el-icon-switch-button"
               @click="handleUnity(item)"
             >
-              中止
+              终止
             </el-button>
             <el-button
               v-if="operationBtn.delete"
