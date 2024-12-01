@@ -59,7 +59,7 @@
             <span>{{ parseTime(scope.row.create_time) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="180">
+        <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="240">
           <template slot-scope="scope">
             <el-button
               v-permisaction="['process:list:myCreate:select']"
@@ -75,6 +75,14 @@
               icon="el-icon-refresh-right"
               @click="handleReopen(scope.row.id)"
             >重开</el-button>
+            <el-button
+              v-if="scope.row.is_end===0"
+              v-permisaction="['process:list:myCreate:reopen']"
+              size="mini"
+              type="text"
+              icon="el-icon-switch-button"
+              @click="handleUnity(scope.row)"
+            >撤回</el-button>
             <el-button
               v-if="scope.row.is_end===0"
               v-permisaction="['process:list:upcoming:urge']"
@@ -99,7 +107,7 @@
 </template>
 
 <script>
-import { workOrderList, urgeWorkOrder, reopenWorkOrder } from '@/api/process/work-order'
+import { workOrderList, unityWorkOrder, urgeWorkOrder, reopenWorkOrder } from '@/api/process/work-order'
 
 // 搜索
 import WorkOrderSearch from './components/search/index'
@@ -175,6 +183,32 @@ export default {
             type: 'success',
             message: '成功!'
           })
+        })
+      })
+    },
+    handleUnity(row) {
+      this.$confirm('此操作将会结束该工单并重新创建, 是否继续?', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        unityWorkOrder({
+          work_oroder_id: row.id
+        }).then(response => {
+          if (response.code === 200) {
+            reopenWorkOrder(row.id).then(res => {
+              this.getList()
+              this.$message({
+                type: 'success',
+                message: '成功!'
+              })
+            })
+          }
+        })
+      }).catch(() => {
+        this.$message({
+          type: 'info',
+          message: '已取消'
         })
       })
     },
