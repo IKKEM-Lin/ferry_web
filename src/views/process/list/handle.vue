@@ -306,35 +306,46 @@ export default {
       })
     },
     submitAction(item) {
-      var promiseList = []
-      this.tpls = []
-      for (var tpl of this.processStructureValue.tpls) {
-        this.tpls.push({
-          tplDataId: tpl.id,
-          tplId: tpl.form_structure.id
-        })
-        promiseList.push(this.$refs['generateForm-' + tpl.id][0].getData())
-      }
-      Promise.all(promiseList).then(values => {
-        for (var tplDataIndex in this.tpls) {
-          this.tpls[tplDataIndex].tplValue = values[tplDataIndex]
+      this.$confirm(`确定执行 "${item.label}" 操作？`, '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'info'
+      }).then(() => {
+        var promiseList = []
+        this.tpls = []
+        for (var tpl of this.processStructureValue.tpls) {
+          this.tpls.push({
+            tplDataId: tpl.id,
+            tplId: tpl.form_structure.id
+          })
+          promiseList.push(this.$refs['generateForm-' + tpl.id][0].getData())
         }
-        handleWorkOrder({
-          tasks: this.processStructureValue.process.task,
-          source_state: this.processStructureValue.workOrder.current_state,
-          target_state: item.target,
-          circulation: item.label,
-          flow_properties: item.flowProperties === undefined ? 2 : parseInt(item.flowProperties),
-          work_order_id: parseInt(this.$route.query.workOrderId),
-          remarks: this.remarks,
-          is_exec_task: item.isExecuteTask,
-          tpls: this.tpls
-        }).then(response => {
-          if (response.code === 200) {
-          // this.$router.push({ name: 'upcoming' })
-          // window.location.reload()
-            this.getProcessNodeList()
+        Promise.all(promiseList).then(values => {
+          for (var tplDataIndex in this.tpls) {
+            this.tpls[tplDataIndex].tplValue = values[tplDataIndex]
           }
+          handleWorkOrder({
+            tasks: this.processStructureValue.process.task,
+            source_state: this.processStructureValue.workOrder.current_state,
+            target_state: item.target,
+            circulation: item.label,
+            flow_properties: item.flowProperties === undefined ? 2 : parseInt(item.flowProperties),
+            work_order_id: parseInt(this.$route.query.workOrderId),
+            remarks: this.remarks,
+            is_exec_task: item.isExecuteTask,
+            tpls: this.tpls
+          }).then(response => {
+            if (response.code === 200) {
+            // this.$router.push({ name: 'upcoming' })
+            // window.location.reload()
+              this.getProcessNodeList()
+            }
+          })
+        })
+      }).catch(() => {
+        this.$message({
+          type: 'info',
+          message: '已取消'
         })
       })
     },
