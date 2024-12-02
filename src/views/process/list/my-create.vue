@@ -75,14 +75,24 @@
               icon="el-icon-refresh-right"
               @click="handleReopen(scope.row.id)"
             >重开</el-button>
-            <el-button
-              v-if="scope.row.is_end===0"
-              v-permisaction="['process:list:myCreate:reopen']"
-              size="mini"
-              type="text"
-              icon="el-icon-switch-button"
-              @click="handleUnity(scope.row)"
-            >撤回</el-button>
+            <el-popover
+              placement="top"
+              width="160"
+              trigger="click"
+            >
+              <div style="text-align: center; margin: 0">
+                <el-button size="mini" type="text" @click="handleUnity(scope.row)">撤回</el-button>
+                <el-button type="text" size="mini" @click="handleUnity(scope.row, true)">撤回并新建</el-button>
+              </div>
+              <el-button
+                v-if="scope.row.is_end===0"
+                slot="reference"
+                v-permisaction="['process:list:myCreate:reopen']"
+                size="mini"
+                type="text"
+                icon="el-icon-switch-button"
+              >撤回</el-button>
+            </el-popover>
             <el-button
               v-if="scope.row.is_end===0"
               v-permisaction="['process:list:upcoming:urge']"
@@ -186,8 +196,8 @@ export default {
         })
       })
     },
-    handleUnity(row) {
-      this.$confirm('此操作将会结束该工单并重新创建, 是否继续?', '提示', {
+    handleUnity(row, createdNew = false) {
+      this.$confirm(`此操作将会结束该工单${createdNew ? '并重新创建' : ''}, 是否继续?`, '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
@@ -196,6 +206,14 @@ export default {
           work_oroder_id: row.id
         }).then(response => {
           if (response.code === 200) {
+            if (!createdNew) {
+              this.getList()
+              this.$message({
+                type: 'success',
+                message: '成功!'
+              })
+              return
+            }
             reopenWorkOrder(row.id).then(res => {
               this.getList()
               this.$message({
