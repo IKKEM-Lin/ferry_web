@@ -390,6 +390,21 @@ export default {
     models: {
       deep: true,
       handler(val) {
+        try {
+          // Add dependencies and remoteFunc to the widget options for auto dataModal update
+          const dependencies = this.widget.options.dependencies && this.widget.options.dependencies.map(item => this.models[item]) || [];
+          const remoteFunc = this.widget.options.remoteFunc;
+          if (this.remote[remoteFunc]) {
+            this.remote[remoteFunc](dependencies, (data) => {
+              if (this.dataModel !== data) {
+                // console.log(val, "sjdhfiodsde",this.dataModel)
+                this.dataModel = data;
+              }
+            })
+          }
+        } catch (e) {
+          console.error(e)
+        }
         if (val.status === undefined && val.status === null) {
           if (this.subformIndex === undefined) {
             this.dataModel = val[this.widget.model]
