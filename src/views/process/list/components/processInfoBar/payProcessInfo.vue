@@ -46,8 +46,8 @@ export default {
   },
   methods: {
     updateData() {
+      this.result = ''
       if (!this.processId || !this.workOrderId || this.processName !== '付款审批') {
-        this.data.result = ''
         return
       }
       this.getProcessNodeList()
