@@ -19,7 +19,12 @@
       <el-table v-if="!isMobile" v-loading="loading" border :data="ticketList" @selection-change="handleSelectionChange">
         <!-- <el-table-column type="selection" width="55" align="center" /> -->
         <el-table-column label="流水号" prop="_id" width="180" />
-        <el-table-column label="标题" prop="title" :show-overflow-tooltip="true" />
+        <el-table-column label="标题" :show-overflow-tooltip="true">
+          <template #default="scope">
+            <div>{{ scope.row.title }}</div>
+            <PayProcessInfo :process-name="scope.row.process_name" :work-order-id="scope.row.id" :process-id="scope.row.process" />
+          </template>
+        </el-table-column>
         <el-table-column label="流程" prop="process_name" :show-overflow-tooltip="true" />
         <el-table-column label="当前状态" :show-overflow-tooltip="true">
           <template slot-scope="scope">
@@ -87,10 +92,11 @@ import { workOrderList } from '@/api/process/work-order'
 // 搜索
 import WorkOrderSearch from './components/search/index'
 import MobileCell from './components/mobileCell/index'
+import PayProcessInfo from './components/processInfoBar/payProcessInfo.vue'
 import { formatProcessLabel } from '@/utils'
 
 export default {
-  components: { WorkOrderSearch, MobileCell },
+  components: { WorkOrderSearch, MobileCell, PayProcessInfo },
   data() {
     return {
       queryParams: {},
