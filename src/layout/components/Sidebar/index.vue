@@ -15,7 +15,7 @@
         <sidebar-item v-for="route in permission_routes" :key="route.path" :item="route" :base-path="route.path" />
       </el-menu>
     </el-scrollbar>
-    <div class="version-bar"><a href="https://docs.qq.com/doc/DVHlJV0tBYm1pR21O" target="_blank">v{{ version }}</a></div>
+    <div class="version-bar"><a href="https://docs.qq.com/doc/DVHlJV0tBYm1pR21O" target="_blank">v{{ latestVersion || version }}</a></div>
   </div>
 </template>
 
@@ -27,6 +27,11 @@ import variables from '@/styles/variables.scss'
 
 export default {
   components: { SidebarItem, Logo },
+  data() {
+    return {
+      latestVersion: ''
+    }
+  },
   computed: {
     ...mapGetters([
       'permission_routes',
@@ -53,6 +58,16 @@ export default {
     isCollapse() {
       return !this.sidebar.opened
     }
+  },
+  created() {
+    fetch('https://iesi-version.deno.dev')
+      .then(response => response.json())
+      .then(data => {
+        this.latestVersion = data.APP_VERSION
+      })
+      .catch(error => {
+        console.error('Error fetching version:', error)
+      })
   }
 }
 </script>
