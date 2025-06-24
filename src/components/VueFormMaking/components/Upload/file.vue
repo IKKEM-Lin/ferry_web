@@ -29,13 +29,20 @@ export default {
   props: ['element', 'preview', 'dataModel'],
   data() {
     return {
-      fileListTmp: []
+      // fileListTmp: []
     }
   },
   methods: {
     handleRemove(file, fileList) {
-      this.fileListTmp = fileList
-      this.$emit('fileList', fileList)
+      // console.log('Remove file:', file, fileList)
+      const newFileList = fileList.map(item => {
+        return item && item.status === 'success' ? {
+          uid: item.uid,
+          name: item.name,
+          url: item.response ? item.response.data : item.url || ''
+        } : item
+      })
+      this.$emit('fileList', newFileList)
     },
     handlePreview(file) {
       window.open(file.url, '_blank')
@@ -47,12 +54,18 @@ export default {
       return this.$confirm(`确定要移除 ${file.name}？`)
     },
     handleSuccess(response, file, fileList) {
-      this.fileListTmp.push({
-        uid: file.uid,
-        name: file.name,
-        url: response.data
+      // console.log('Upload success:', response, file, fileList, fileList.map(item => item && item.status))
+      if (fileList.find(item => item.status === 'uploading')) {
+        return
+      }
+      const newFileList = fileList.map(item => {
+        return {
+          uid: item.uid,
+          name: item.name,
+          url: item.response ? item.response.data : item.url || ''
+        }
       })
-      this.$emit('fileList', this.fileListTmp)
+      this.$emit('fileList', newFileList)
     }
   }
 }
