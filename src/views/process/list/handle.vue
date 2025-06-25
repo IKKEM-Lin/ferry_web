@@ -507,22 +507,26 @@ export default {
           }).then(canvas => {
             const contentWidth = canvas.width
             const contentHeight = canvas.height
+
+            const PDF_WIDTH = 592.28
+            const PDF_HEIGHT = 841.89
             // A4纸张标准宽高进行转换
-            const pageHeight = contentWidth / 592.28 * 841.89
+            const pageHeight = contentWidth / PDF_WIDTH * PDF_HEIGHT
             let leftHeight = contentHeight
             let position = 0
-            const imgWidth = 595.28
-            const imgHeight = 592.28 / contentWidth * contentHeight
+            const imgWidth = PDF_WIDTH
+            const imgHeight = PDF_WIDTH / contentWidth * contentHeight
             const pageData = canvas.toDataURL('image/jpeg', 1.0)
             const JsPDF = window.jspdf.jsPDF
             const PDF = new JsPDF('', 'pt', 'a4')
             if (leftHeight < pageHeight) {
               PDF.addImage(pageData, 'JPEG', 0, 0, imgWidth, imgHeight)
             } else {
+              leftHeight -= 100 // 减去底部水印的100px
               while (leftHeight > 0) {
                 PDF.addImage(pageData, 'JPEG', 0, position, imgWidth, imgHeight)
                 leftHeight -= pageHeight
-                position -= 841.89
+                position -= PDF_HEIGHT
                 if (leftHeight > 0) {
                   PDF.addPage()
                 }
