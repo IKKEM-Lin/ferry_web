@@ -83,7 +83,8 @@
             'color': widget.options.font_color
           }"
         >
-          {{ dataModel }}
+          {{ widget.options.variable ? "" : dataModel }}
+          <!-- {{ dataModel }} -->
         </div>
       </template>
       <template v-else-if="widget.type === 'checkbox'">
@@ -315,7 +316,7 @@
             'color': widget.options.font_color
           }"
         >
-          {{ widget.options.defaultValue }}
+          {{ widget.options.variable ? dataModel : widget.options.defaultValue }}
         </span>
       </template>
 

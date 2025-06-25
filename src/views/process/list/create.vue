@@ -155,6 +155,28 @@ export default {
             resolve('')
           }
         },
+        async func_money_tip(dependencies, resolve) {
+          try {
+            let num = dependencies[0]
+            if (!num || isNaN(num)) {
+              resolve('')
+              return true
+            }
+            num = parseFloat(num).toString() // 保留两位小数
+            const [intPart, decPart] = num.split('.')
+            let newIntStr = ''
+            if (intPart.length > 8) {
+              newIntStr = `${intPart.slice(0, -8)} 亿 ${intPart.slice(-8, -4)} 万 ${intPart.slice(-4)}`
+            } else if (intPart.length > 4) {
+              newIntStr = `${intPart.slice(0, -4)} 万 ${intPart.slice(-4)}`
+            } else {
+              newIntStr = intPart
+            }
+            resolve(`${newIntStr}${decPart ? '.' + decPart : ''} 元`)
+          } catch (e) {
+            resolve('')
+          }
+        },
         async func_chinese_money(dependencies, resolve) {
           try {
             let num = dependencies[0]

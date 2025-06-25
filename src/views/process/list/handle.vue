@@ -193,14 +193,15 @@ Vue.component(GenerateForm.name, GenerateForm)
 import {
   processStructure,
   handleWorkOrder,
-  activeOrder
+  activeOrder,
+  workOrderList
 } from '@/api/process/work-order'
 
 import { listUser } from '@/api/system/sysuser'
 
 import { mapGetters } from 'vuex'
 import { getDeptList } from '@/api/system/dept'
-import { formatProcessLabel, isIOS } from '@/utils'
+import { formatProcessLabel } from '@/utils'
 export default {
   data() {
     return {
@@ -243,6 +244,123 @@ export default {
         async deptTreeList(resolve) {
           const res = await getDeptList()
           resolve(res.data)
+        },
+        async getPurchaseOrder(resolve) {
+          const res = await workOrderList({ classify: 2, page: 1, per_page: 50, isEnd: 1, process: process.env.VUE_PURCHASE_PROCESS_ID })
+          const list = res.data.data.map(item => {
+            const nameFormat = formatProcessLabel(item)
+            return {
+              label: nameFormat,
+              value: nameFormat
+            }
+          })
+          resolve(list)
+        },
+        async func_VAT(dependencies, resolve) {
+          try {
+            const num = dependencies[0]
+            if (!num || isNaN(num) || num > 9.999 * Math.pow(10, 15)) {
+              resolve('')
+              return
+            }
+            resolve((parseFloat(num) / 1.01 * 0.01).toFixed(2))
+          } catch (e) {
+            resolve('')
+          }
+        },
+        async func_VAT_addition(dependencies, resolve) {
+          try {
+            const num = dependencies[0]
+            if (!num || isNaN(num) || num > 9.999 * Math.pow(10, 15)) {
+              resolve('')
+              return
+            }
+            resolve((parseFloat(num) / 1.01 * 0.01 * 0.12 / 2).toFixed(2))
+          } catch (e) {
+            resolve('')
+          }
+        },
+        async func_money_tip(dependencies, resolve) {
+          try {
+            let num = dependencies[0]
+            if (!num || isNaN(num)) {
+              resolve('')
+              return true
+            }
+            num = parseFloat(num).toString() // 保留两位小数
+            const [intPart, decPart] = num.split('.')
+            let newIntStr = ''
+            if (intPart.length > 8) {
+              newIntStr = `${intPart.slice(0, -8)} 亿 ${intPart.slice(-8, -4)} 万 ${intPart.slice(-4)}`
+            } else if (intPart.length > 4) {
+              newIntStr = `${intPart.slice(0, -4)} 万 ${intPart.slice(-4)}`
+            } else {
+              newIntStr = intPart
+            }
+            resolve(`${newIntStr}${decPart ? '.' + decPart : ''} 元`)
+          } catch (e) {
+            resolve('')
+          }
+        },
+        async func_chinese_money(dependencies, resolve) {
+          try {
+            let num = dependencies[0]
+            if (!num || isNaN(num) || num > 9.999 * Math.pow(10, 15)) {
+              resolve('')
+              return
+            }
+
+            const cnNums = ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖']
+            const cnIntRadice = ['', '拾', '佰', '仟']
+            const cnIntUnits = ['', '万', '亿', '兆']
+            const cnDecUnits = ['角', '分', '毫', '厘']
+            const cnInteger = '整'
+            const cnIntLast = '元'
+            let chineseStr = ''
+            num = parseFloat(num).toFixed(4) // 保留四位小数，防止超出范围
+            const [intPart, decPart] = num.split('.')
+
+            // 处理整数部分
+            if (parseInt(intPart, 10) > 0) {
+              const intLen = intPart.length
+              let zeroCount = 0
+              for (let i = 0; i < intLen; i++) {
+                const n = intPart.charAt(i)
+                const p = intLen - i - 1
+                const q = Math.floor(p / 4)
+                const m = p % 4
+                if (n === '0') {
+                  zeroCount++
+                } else {
+                  if (zeroCount > 0) {
+                    chineseStr += cnNums[0]
+                  }
+                  zeroCount = 0
+                  chineseStr += cnNums[n] + cnIntRadice[m]
+                }
+                if (m === 0 && zeroCount < 4) {
+                  chineseStr += cnIntUnits[q]
+                }
+              }
+              chineseStr += cnIntLast
+            }
+
+            // 处理小数部分
+            if (decPart && parseInt(decPart, 10) > 0) {
+              for (let i = 0; i < decPart.length; i++) {
+                const n = decPart.charAt(i)
+                if (n !== '0') {
+                  chineseStr += cnNums[n] + cnDecUnits[i]
+                }
+              }
+            } else {
+              chineseStr += cnInteger
+            }
+
+            resolve(chineseStr.replace(/元整$/, '元整'))
+          } catch (e) {
+            resolve('')
+          }
         }
       }
     }
