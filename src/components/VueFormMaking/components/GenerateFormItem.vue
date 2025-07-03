@@ -232,7 +232,7 @@
       <template v-if="widget.type === 'select'">
         <el-select
           v-model="dataModel"
-          :disabled="widget.options.disabled"
+          :disabled="controlDisabled || widget.options.disabled"
           :multiple="widget.options.multiple"
           :clearable="widget.options.clearable"
           :placeholder="widget.options.placeholder"
@@ -362,7 +362,8 @@ export default {
       dataModel: this.subformIndex===undefined?
         this.models[this.widget.model]:
         this.models[this.subformModel][this.subformIndex][this.widget.model],
-      tableData: []
+      tableData: [],
+      controlDisabled: false,
     }
   },
   watch: {
@@ -401,6 +402,8 @@ export default {
                 // console.log(val, "sjdhfiodsde",this.dataModel)
                 this.dataModel = data;
               }
+            }, this.widget, this.dataModel, (bol) => {
+              this.controlDisabled = bol;
             })
           }
         } catch (e) {

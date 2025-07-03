@@ -131,6 +131,22 @@ export default {
           })
           resolve(list)
         },
+        // 用于处理资金来源
+        async func_money_src(dependencies, resolve, widget, oldData, controlDisabledFunc) {
+          const options = widget.options
+          try {
+            const str = dependencies[0]
+            if (str === options.dependenciesExpectValue) {
+              controlDisabledFunc(true)
+              resolve(options.expectValue)
+              return
+            }
+            controlDisabledFunc(false)
+            resolve(oldData)
+          } catch (e) {
+            resolve(oldData)
+          }
+        },
         async func_VAT(dependencies, resolve) {
           try {
             const num = dependencies[0]
