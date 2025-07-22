@@ -520,25 +520,32 @@ export default {
     },
     handleDisplayVerifiy() {
       if (Object.keys(this.widget.options).indexOf('displayVerify')>=0) {
-        if (this.widget.options.displayVerify.type !== 'hide') {
-          var c = 0
-          for (var v of this.widget.options.displayVerify.list) {
-            if (this.models[v.model].toString() === v.value) {
-              c++
-            }
+        const verifyConf = this.widget.options.displayVerify
+        if (verifyConf.type === 'hide') {
+          return
+        }
+        const applyMode = verifyConf.mode || 'all' // 'all', 'preview', 'edit'
+        if ((applyMode === 'preview' && !this.preview) || (applyMode === 'edit' && this.preview)) {
+          return
+        }
+        
+        var c = 0
+        for (var v of verifyConf.list) {
+          if (this.models[v.model].toString() === v.value) {
+            c++
           }
-          if (this.widget.options.displayVerify.type === 'and') {
-            if (c !== this.widget.options.displayVerify.list.length) {
-              this.showStatus = false
-            } else {
-              this.showStatus = true
-            }
-          } else if (this.widget.options.displayVerify.type === 'or')  {
-            if (c === 0) {
-              this.showStatus = false
-            } else {
-              this.showStatus = true
-            }
+        }
+        if (verifyConf.type === 'and') {
+          if (c !== verifyConf.list.length) {
+            this.showStatus = false
+          } else {
+            this.showStatus = true
+          }
+        } else if (verifyConf.type === 'or')  {
+          if (c === 0) {
+            this.showStatus = false
+          } else {
+            this.showStatus = true
           }
         }
       }
