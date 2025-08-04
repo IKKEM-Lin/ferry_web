@@ -97,6 +97,7 @@ export default function(G6) {
       return {
         path,
         ...style,
+        ...cfg.style,
         endArrow: {
           path: 'M 0,0 L -10,-4 S -8 0,-10 4 Z'
         }

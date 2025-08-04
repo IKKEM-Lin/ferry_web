@@ -136,7 +136,8 @@ export default function(G6) {
         y: 0 - height / 2,
         width,
         height,
-        ...this.options.style
+        ...this.options.style,
+        ...(cfg.style || {})
       }
       return style
     }
@@ -164,13 +165,15 @@ export default function(G6) {
           ['Q', -width / 2, 0, -width / 2 + gap, 0 - gap],
           ['Z']
         ],
-        ...this.options.style
+        ...this.options.style,
+        ...(cfg.style || {})
       }
       return style
     }
   }, 'base-node')
   G6.registerNode('exclusive-gateway-node', {
     afterDraw(cfg, group) {
+      const iconColor = cfg.style && cfg.style.stroke || this.options.style.stroke
       group.icon = group.addShape('path', {
         attrs: {
           path: [
@@ -182,7 +185,7 @@ export default function(G6) {
             ['Z']
           ],
           lineWidth: 2,
-          stroke: this.options.style.stroke
+          stroke: iconColor
         }
       })
       this.runAnimate(cfg, group)
@@ -234,11 +237,13 @@ export default function(G6) {
         x: 0,
         y: 0,
         r: width / 2,
-        ...this.options.style
+        ...this.options.style,
+        ...(cfg.style || {})
       }
       return style
     },
     afterDraw(cfg, group) {
+      const iconColor = cfg.style && cfg.style.stroke || this.options.style.stroke
       group.icon = group.addShape('path', {
         attrs: {
           path: [
@@ -247,8 +252,8 @@ export default function(G6) {
             ['L', -4, 6],
             ['Z'] // close
           ],
-          fill: this.options.style.stroke,
-          stroke: this.options.style.stroke
+          fill: iconColor,
+          stroke: iconColor
         }
       })
     },
@@ -273,11 +278,13 @@ export default function(G6) {
         x: 0,
         y: 0,
         r: width / 2,
-        ...this.options.style
+        ...this.options.style,
+        ...(cfg.style || {})
       }
       return style
     },
     afterDraw(cfg, group) {
+      const iconColor = cfg.style && cfg.style.stroke || this.options.style.stroke
       group.icon = group.addShape('path', {
         attrs: {
           path: [
@@ -287,8 +294,8 @@ export default function(G6) {
             ['L', -4, 4],
             ['Z'] // close
           ],
-          fill: this.options.style.stroke,
-          stroke: this.options.style.stroke
+          fill: iconColor,
+          stroke: iconColor
         }
       })
     },
@@ -318,7 +325,8 @@ export default function(G6) {
           ['L', -width / 2, -height / 3],
           ['Z'] // close
         ],
-        ...this.options.style
+        ...this.options.style,
+        ...(cfg.style || {})
       }
       return style
     },
@@ -331,6 +339,11 @@ export default function(G6) {
       ]
     }
   }, 'base-node')
+  G6.registerNode('user-task-node-gray', {
+    options: deepMix({}, taskDefaultOptions, {
+      icon: require('../assets/icons/flow/icon_user_gray.svg')
+    })
+  }, 'task-node')
   G6.registerNode('user-task-node', {
     options: deepMix({}, taskDefaultOptions, {
       icon: require('../assets/icons/flow/icon_user.svg'),
@@ -385,6 +398,11 @@ export default function(G6) {
           fill: '#D9F7BE'
         }
       }
+    })
+  }, 'task-node')
+  G6.registerNode('receive-task-node-gray', {
+    options: deepMix({}, taskDefaultOptions, {
+      icon: require('../assets/icons/flow/icon_receive_gray.svg')
     })
   }, 'task-node')
   G6.registerNode('receive-task-node', {

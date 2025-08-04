@@ -3,7 +3,7 @@
     <div v-if="isLoadingStatus" />
     <div v-else>
       <el-card data-testid="el-steps" class="box-card">
-        <div class="text item">
+        <!-- <div class="text item">
           <el-steps v-if="currentNode.clazz !== undefined && currentNode.clazz !== null && currentNode.clazz !== ''" :active="activeIndex" finish-status="success">
             <template v-for="(item, index) in nodeStepList">
               <el-step
@@ -23,6 +23,13 @@
               type="warning"
             />
           </div>
+        </div> -->
+        <div>
+          <WfdViewer
+            ref="wfd"
+            :data="structure"
+            :height="240"
+          />
         </div>
       </el-card>
 
@@ -203,6 +210,9 @@ import { mapGetters } from 'vuex'
 import { getDeptList } from '@/api/system/dept'
 import { formatProcessLabel } from '@/utils'
 export default {
+  components: {
+    WfdViewer: () => import('@/components/wfd/components/WfdViewer')
+  },
   data() {
     return {
       isLoadingStatus: true,
@@ -215,6 +225,7 @@ export default {
       remarks: '', // 备注信息
       alertMessage: '',
       nodeStepList: [],
+      structure: { nodes: [], edges: [], circulationHistory: [], currentNode: [] },
       circulationHistoryList: [],
       activeIndex: 0,
       processStructureValue: {
@@ -388,6 +399,10 @@ export default {
         // 获取当前展示节点列表
         this.nodeStepList = []
         if (this.processStructureValue.nodes) {
+          this.structure.nodes = this.processStructureValue.nodes
+          this.structure.edges = this.processStructureValue.edges
+          this.structure.circulationHistory = this.processStructureValue.circulationHistory
+          this.structure.currentNode = this.processStructureValue.workOrder.state
           for (var i = 0; i < this.processStructureValue.nodes.length; i++) {
             if (this.processStructureValue.nodes[i].id === this.processStructureValue.workOrder.current_state) {
               // 当前节点
