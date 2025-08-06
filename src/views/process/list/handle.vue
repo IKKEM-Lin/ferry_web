@@ -3,7 +3,7 @@
     <div v-if="isLoadingStatus" />
     <div v-else>
       <el-card data-testid="el-steps" class="box-card">
-        <!-- <div class="text item">
+        <div class="text item">
           <el-steps v-if="currentNode.clazz !== undefined && currentNode.clazz !== null && currentNode.clazz !== ''" :active="activeIndex" finish-status="success">
             <template v-for="(item, index) in nodeStepList">
               <el-step
@@ -23,14 +23,14 @@
               type="warning"
             />
           </div>
-        </div> -->
-        <div>
+        </div>
+        <!-- <div>
           <WfdViewer
             ref="wfd"
             :data="structure"
             :height="240"
           />
-        </div>
+        </div> -->
       </el-card>
 
       <el-alert
