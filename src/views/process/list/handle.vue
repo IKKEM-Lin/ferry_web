@@ -142,11 +142,15 @@
                   v-if="processStructureValue.workOrder.is_end===0 && item.source===currentNode.id"
                   :key="index"
                   type="primary"
-                  @click="submitAction(item)"
+                  @click="submitAction(item, isDirectLeader ? '同意发起' : '')"
                 >
                   {{ item.label }}
                 </el-button>
               </template>
+              <el-button
+                v-if="isDirectLeader && currentNode.clazz==='start'"
+                @click="submitAction({ label: '退回', target: currentNode.id, flowProperties: '0' }, '退回创建人')"
+              >退回</el-button>
             </div>
           </div>
         </div>
@@ -221,6 +225,7 @@ export default {
         writeTpls: null
       },
       isActiveProcessing: false,
+      isDirectLeader: false,
       tpls: [],
       remarks: '', // 备注信息
       alertMessage: '',
@@ -418,12 +423,20 @@ export default {
             }
           }
         }
-
+        // console.log('当前节点', this.processStructureValue)
+        const creator = this.processStructureValue.workOrder.creator
+        const workOrderState = this.processStructureValue.workOrder.state || []
         // 如果回退到初始节点则可编辑。
         if (this.activeIndex === 0 && this.currentNode.clazz === 'start') {
-          this.currentNode.writeTpls = []
-          for (var tplTmp of this.processStructureValue.tpls) {
-            this.currentNode.writeTpls.push(tplTmp.form_structure.id)
+          // 判断当前用户是否为创建者
+          if (workOrderState[0] && workOrderState[0].processor && creator !== workOrderState[0].processor[0] && workOrderState[0].process_method === 'person') {
+            console.log('非创建者不可编辑')
+            this.isDirectLeader = true
+          } else {
+            this.currentNode.writeTpls = []
+            for (var tplTmp of this.processStructureValue.tpls) {
+              this.currentNode.writeTpls.push(tplTmp.form_structure.id)
+            }
           }
         }
 
@@ -438,7 +451,7 @@ export default {
         this.getAlertMessage()
       })
     },
-    submitAction(item) {
+    submitAction(item, defaultRemarks = '') {
       this.$confirm(`确定执行 "${item.label}" 操作？`, '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
@@ -464,7 +477,7 @@ export default {
             circulation: item.label,
             flow_properties: item.flowProperties === undefined ? 2 : parseInt(item.flowProperties),
             work_order_id: parseInt(this.$route.query.workOrderId),
-            remarks: this.remarks,
+            remarks: this.remarks || defaultRemarks,
             is_exec_task: item.isExecuteTask,
             tpls: this.tpls
           }).then(response => {
